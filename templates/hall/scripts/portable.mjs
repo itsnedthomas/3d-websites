@@ -1,6 +1,17 @@
 // Builds the whole hall into one HTML file you can double-click, with the models built in.
-import { build } from 'esbuild';
+import { build, transform } from 'esbuild';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+
+// the name comes from lib/site.ts, so the file is called after the business
+const { code } = await transform(await readFile('lib/site.ts', 'utf8'), { loader: 'ts' }),
+  { SITE } = await import(`data:text/javascript,${encodeURIComponent(code)}`);
+const html = (words) => words.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const file = `dist/${SITE.name
+  .toLowerCase()
+  .replace(/&/g, 'and')
+  .replace(/['’]/g, '')
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-|-$/g, '')}.html`;
 
 const files = (await readdir('public/assets')).filter((f) => !f.endsWith('.txt'));
 const assets = {
@@ -38,7 +49,7 @@ const js = out.outputFiles[0].text.replace(/<\/script/gi, '<\\/script'),
   licence = await readFile('public/assets/PEOPLE-LICENCE.txt', 'utf8');
 await mkdir('dist', { recursive: true });
 await writeFile(
-  'dist/example-hall.html',
-  `<!DOCTYPE html><html lang="en-GB"><head><!-- The people are from Microsoft Rocketbox.\n${licence}--><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Example Hall</title><style>${css}</style></head><body><div id="root"></div><script>${js}</script></body></html>`,
+  file,
+  `<!DOCTYPE html><html lang="en-GB"><head><!-- The people are from Microsoft Rocketbox.\n${licence}--><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${html(SITE.title)}</title><style>${css}</style></head><body><div id="root"></div><script>${js}</script></body></html>`,
 );
-console.log('dist/example-hall.html', (js.length / 1e6).toFixed(1), 'MB');
+console.log(file, (js.length / 1e6).toFixed(1), 'MB');

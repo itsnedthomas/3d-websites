@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { listEnquiries } from '@/lib/enquiries';
+import { SITE } from '@/lib/site';
 import { TIMES } from '@/lib/hall/types';
 
 export const dynamic = 'force-dynamic';
@@ -11,7 +12,7 @@ export default async function Enquiries() {
   const all = await listEnquiries();
   return (
     <main className="inbox">
-      <div className="mark">Olive &amp; Ash</div>
+      <div className="mark">{SITE.name}</div>
       {all.length === 0 ? (
         <p>No requests yet.</p>
       ) : (

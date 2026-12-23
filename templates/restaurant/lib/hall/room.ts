@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { SITE } from '@/lib/site';
 import { HALL, KITCHEN, PASS, STREET, TABLES } from './layouts';
 import { color, drawTexture, herringbone, planks, random, reseed, standard } from './materials';
 
@@ -144,7 +145,7 @@ export function buildRoom(scene: THREE.Scene) {
         g.font = '500 92px "New York",Georgia,serif';
         g.textAlign = 'center';
         g.textBaseline = 'middle';
-        g.fillText('Olive & Ash', w / 2, h / 2 + 4);
+        g.fillText(SITE.name, w / 2, h / 2 + 4, w - 40);
       }),
     }),
   );

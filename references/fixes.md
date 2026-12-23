@@ -17,6 +17,7 @@
 | The room is cropped on a phone | The camera looks across a long room | On a tall screen, look along the room instead. See `overview` in `engine.ts` |
 | A line of sky at the edge of the pavement | A step between two flat surfaces with nothing covering it | Add the upright face of the step, as `street.ts` does for the kerb |
 | Walls outside look bleached | Sunlight is much stronger outside than in | Use darker paint colours outside than you would expect |
+| A button runs off the side of a phone | A fixed bar in the middle that cannot wrap | Pin it to both sides and let it wrap: see `.above` in the phone part of `globals.css` |
 | The page is wider than a phone | Something reaches past the edge, often the soft shade behind the words | `overflow-x: clip` on `.walk`, and check the top row fits |
 | Changing the window size throws you out of the room | The page got longer or shorter, so you are no longer at the end | `HallPage.tsx` puts you back at the end if you were there. Keep it |
 | It stays on the loading screen the very first time | The first run was still being prepared | Reload once |

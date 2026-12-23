@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { SITE } from '@/lib/site';
 import { createHall, type Hall } from '@/lib/hall/engine';
 import { EVENTS, GUESTS, type EventKind, type Facts, type LoadAsset, type SeatInfo } from '@/lib/hall/types';
 
@@ -127,7 +128,7 @@ export function HallPage({
     <main className={`page ${event === 'cinema' ? 'dark' : ''} ${seat ? 'inside' : ''}`}>
       <div ref={stage} className="stage" />
       <header>
-        <div className="mark">Example Hall</div>
+        <div className="mark">{SITE.name}</div>
         <button
           className="button primary"
           onClick={() => {
@@ -258,7 +259,7 @@ export function HallPage({
           )}
         </aside>
       )}
-      <div className={`loading ${ready ? 'gone' : ''}`}>{error || 'Example Hall'}</div>
+      <div className={`loading ${ready ? 'gone' : ''}`}>{error || SITE.name}</div>
     </main>
   );
 }

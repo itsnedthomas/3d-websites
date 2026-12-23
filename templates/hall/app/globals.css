@@ -393,6 +393,18 @@ form .primary {
   .above {
     bottom: 134px;
   }
+  /* the bar shown while seated: wraps rather than running off the screen */
+  .above {
+    left: 12px;
+    right: 12px;
+    transform: none;
+    width: fit-content;
+    max-width: calc(100% - 24px);
+    margin: 0 auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 8px;
+  }
   .panel {
     left: 12px;
     right: 12px;

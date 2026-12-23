@@ -7,12 +7,13 @@ description: Build a full 3D website for any business whose customers struggle t
 
 You are building a 3D website for someone who may not be technical. **A 3D website is a whole website with the 3D running through it:** a front, what they offer, opening times, how to find them, and one thing to do at the end. One 3D room with a form is not a website. Build only the room if that is what they ask for. Say what you are doing in plain words. Never ask them to read code.
 
-There are two finished ones in `templates/`. **Always start from the closest one.** They already solve the hard parts: smooth movement, realistic people, no flicker, a working form.
+There are three finished ones in `templates/`. **Always start from the closest one.** They already solve the hard parts: smooth movement, realistic people, no flicker, a working form.
 
 | Start from | When |
 |---|---|
 | `templates/hall` | A planning tool, with no pages around it: the amount changes, or one room is used in several ways. Venues, theatres, conferences, classrooms |
-| `templates/restaurant` | **Start here for a full website.** Visitors scroll in from the street and walk through the place, then pick a spot: restaurants, cafes, shops, showrooms, offices, gyms, salons, homes |
+| `templates/restaurant` | **Start here for a full website.** Visitors scroll in from the street and walk through the place, then pick a spot, while the day turns to evening: restaurants, cafes, bars, shops, showrooms, salons, homes |
+| `templates/coworking` | A full website for **anywhere open only in the day**: offices, co-working, studios, classrooms, clinics, gyms. It has desks, screens, a glass meeting room, a coffee bar, and a slider for the time of day |
 
 ## 1. Find out what it is for
 
@@ -52,16 +53,16 @@ Work in this order, and look at the page after each step:
 5. **The click.** One main thing people click, and something worth seeing when they do.
 6. **The useful number.** Something true that helps them decide, worked out from the scene: how clear the view is, whether a dance floor fits, how much space is left.
 7. **The enquiry.** It should send everything they chose, so the business never has to ask again.
-8. **The name, colours and words.** Theirs, not the template's. In the restaurant they are in `lib/site.ts` and `components/Walk.tsx`. Then search the whole project for the old name and words such as "venue" or "table": they are in the page, the page title, the enquiries list, `scripts/portable.mjs`, `package.json` and the README.
+8. **The name, colours and words.** Theirs, not the template's. Set the name, title, description and note in `lib/site.ts` first: the sign, the tab, the enquiries list and the one-file version all follow it. The other words are in `components/Walk.tsx` and `components/HallPage.tsx`. The colours are at the top of `app/globals.css` and `lib/hall/room.ts`. Then search the whole project for the old name and words such as "venue" or "table": they are in the form, `lib/enquiries.ts`, `package.json` and the README.
 
-Use made-up names for people, and never a real customer's details. If the business is made up, say so on the page. Never invent prices, hours or an address for a real business: ask, or leave a clearly marked gap.
+Use made-up names for people, and never a real customer's details. If the business is made up, say so on the page. Never invent prices, hours or an address for a real business: ask, or set it to `null` in `lib/site.ts`, which shows a clearly marked gap. A real business with a made-up name is still a real business: leave gaps, and use the note in `lib/site.ts` to say the name is a working one.
 
 ## 4. Check it yourself
 
 Do this every time, before you show it. Never ask them to check for you.
 
-1. With the site running, run `npm run check -- http://localhost:4320`. It scrolls through the whole page, clicks three places, moves the slider to both ends, opens the form, tries a phone size, and measures speed and flicker. Fix everything marked LOOK.
-2. Open every picture in `checks/` and look at it hard. The check finds faults, not ugliness.
+1. With the site running, run `npm run check -- http://localhost:4320`. It scrolls through the whole page, clicks three places, moves the slider to both ends, opens the form, then goes round again at phone size, and measures speed and flicker. Fix everything marked LOOK.
+2. Open every picture in `checks/` and look at it hard, the `phone-` ones too. The check finds faults, not ugliness.
 3. Send one test enquiry, open `/enquiries` to see it arrive, then delete it from `data/enquiries.json`.
 
 `references/fixes.md` lists what usually goes wrong, and what fixed it.

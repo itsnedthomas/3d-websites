@@ -220,6 +220,16 @@ header > * {
   font-size: 15px;
   font-variant-numeric: tabular-nums;
 }
+/* something nobody has given you yet */
+.walk .gap {
+  padding: 3px 9px;
+  border: 1px dashed #b98a2c;
+  border-radius: 7px;
+  background: #fff8e6;
+  color: #755312;
+  font-size: 13px;
+  font-weight: 600;
+}
 .walk .visit {
   color: #fbf6ec;
 }
@@ -610,7 +620,13 @@ form .primary {
     order: -1;
     margin-right: auto;
     font-size: 20px;
-    white-space: nowrap;
+    /* a long name wraps, so the button stays on the screen */
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  header .button {
+    flex: none;
   }
   nav {
     gap: 14px;
@@ -671,8 +687,17 @@ form .primary {
     right: 12px;
     width: auto;
   }
+  /* the bar shown while seated: wraps rather than running off the screen */
   .above {
+    left: 12px;
+    right: 12px;
+    transform: none;
+    width: fit-content;
     max-width: calc(100% - 24px);
+    margin: 0 auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 8px;
   }
   .seat .pill:not(.low) {
     display: none;

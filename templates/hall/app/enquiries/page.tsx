@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { listEnquiries } from '@/lib/enquiries';
+import { SITE } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 const day = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -10,7 +11,7 @@ export default async function Enquiries() {
   const all = await listEnquiries();
   return (
     <main className="inbox">
-      <div className="mark">Example Hall</div>
+      <div className="mark">{SITE.name}</div>
       {all.length === 0 ? (
         <p>No enquiries yet.</p>
       ) : (

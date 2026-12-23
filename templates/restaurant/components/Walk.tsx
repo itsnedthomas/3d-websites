@@ -31,7 +31,7 @@ export function Walk({ ref, onTable }: { ref: Ref<HTMLDivElement>; onTable(table
                   <li key={name}>
                     <b>{name}</b>
                     <span>{detail}</span>
-                    <i>£{price}</i>
+                    {price === null ? <i className="gap">Price To Add</i> : <i>£{price}</i>}
                   </li>
                 ))}
               </ul>
@@ -63,17 +63,19 @@ export function Walk({ ref, onTable }: { ref: Ref<HTMLDivElement>; onTable(table
           </div>
           <div>
             <dt>Address</dt>
-            {SITE.address.map((l) => (
+            {(SITE.address ?? []).map((l) => (
               <dd key={l}>{l}</dd>
             ))}
+            {!SITE.address && <dd className="gap">Address To Add</dd>}
           </div>
           <div>
             <dt>Say Hello</dt>
-            <dd>{SITE.phone}</dd>
-            <dd>{SITE.email}</dd>
+            {SITE.phone && <dd>{SITE.phone}</dd>}
+            {SITE.email && <dd>{SITE.email}</dd>}
+            {!SITE.phone && !SITE.email && <dd className="gap">Phone And Email To Add</dd>}
           </div>
         </dl>
-        <small>{SITE.name} is a made-up restaurant, built to show what a 3D website can do.</small>
+        {SITE.note && <small>{SITE.note}</small>}
       </section>
 
       <section id="book" className="end" aria-label="Pick your table" />

@@ -124,15 +124,20 @@ try {
   console.log('       page title:', await js('document.title'));
 
   // click three real seats, far apart, with a real mouse
-  const spots = await js(
-    `(()=>{const c=document.querySelector('canvas'),found=[];for(let y=240;y<760;y+=9)for(let x=260;x<1240;x+=9){c.dispatchEvent(new PointerEvent('pointermove',{clientX:x,clientY:y,bubbles:true}));if(c.style.cursor==='pointer'&&found.every(f=>Math.hypot(f[0]-x,f[1]-y)>190))found.push([x,y]);}return [found[0],found[Math.floor(found.length/2)],found[found.length-1]].filter((f,i,l)=>f&&l.indexOf(f)===i);})()`,
-  );
-  report(spots.length > 0, `${spots.length} seats found to click`);
-  for (const [i, [x, y]] of spots.entries()) {
+  const findSeats = (left, right, top, bottom) =>
+    js(
+      `(()=>{const c=document.querySelector('canvas'),found=[];for(let y=${top};y<${bottom};y+=9)for(let x=${left};x<${right};x+=9){c.dispatchEvent(new PointerEvent('pointermove',{clientX:x,clientY:y,bubbles:true}));if(c.style.cursor==='pointer'&&found.every(f=>Math.hypot(f[0]-x,f[1]-y)>190))found.push([x,y]);}return [found[0],found[Math.floor(found.length/2)],found[found.length-1]].filter((f,i,l)=>f&&l.indexOf(f)===i);})()`,
+    );
+  const press = async ([x, y]) => {
     for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased'])
       await send('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: 1 });
     await wait(300);
     await settle();
+  };
+  const spots = await findSeats(260, 1240, 240, 760);
+  report(spots.length > 0, `${spots.length} seats found to click`);
+  for (const [i, spot] of spots.entries()) {
+    await press(spot);
     const where = await js('document.querySelector(".seat")?.innerText.replace(/\\n+/g," ")');
     report(!!where, `clicking a seat sits you down: ${where ?? 'nothing happened'}`);
     await picture(`seat-${i + 1}`);
@@ -165,11 +170,7 @@ try {
   if (!form && spots.length) {
     await js(`document.querySelector('.close')?.click()`);
     await settle();
-    const [x, y] = spots[0];
-    for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased'])
-      await send('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: 1 });
-    await wait(300);
-    await settle();
+    await press(spots[0]);
     form = await openForm();
   }
   report(form, 'the main button opens the form');
@@ -196,8 +197,47 @@ try {
   await wait(400);
   await js(`document.querySelectorAll('.segments button')[0]?.click()`);
   await settle();
-  await picture('phone');
-  report(await js('document.documentElement.scrollWidth<=innerWidth'), 'fits a phone-sized screen');
+  // the whole visit again at phone size: every stop, the room, a seat and the form
+  const cutOff = [];
+  const phone = async (name) => {
+    await picture(`phone-${name}`);
+    const over = await js(
+      `(()=>{const seen=e=>e.checkVisibility({opacityProperty:true,visibilityProperty:true})&&!e.closest('[inert]');if(document.documentElement.scrollWidth>innerWidth)return ['the page itself'];return [...document.querySelectorAll('button,a,input,select,h1,h2,.bar,.panel,.card')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight&&(r.left<-1||r.right>innerWidth+1)&&seen(e)}).map(e=>e.textContent.trim().replace(/\\s+/g,' ').slice(0,40)||e.name||e.tagName);})()`,
+    );
+    cutOff.push(...over.map((what) => `"${what}" (phone-${name})`));
+  };
+  const parts = await js('document.querySelectorAll(".walk>section").length');
+  for (let i = 0; i < parts; i++) {
+    await js(`scrollTo({top:document.querySelectorAll('.walk>section')[${i}].offsetTop,behavior:'instant'})`);
+    await wait(300);
+    await settle();
+    if (i < parts - 1) await phone(i + 1);
+  }
+  await phone('room');
+  // any extra button beside the slider, such as Best Seats
+  const extra = `document.querySelector('.dock>.button')`;
+  if (await js(`!!${extra}`)) {
+    await js(`${extra}.click()`);
+    await settle();
+    await phone('extra');
+    await js(`${extra}.click()`);
+    await settle();
+  }
+  const seats = await findSeats(20, 370, 120, 680),
+    seat = seats[1] ?? seats[0];
+  if (seat) {
+    await press(seat);
+    await phone('seat');
+    if (await openForm()) await phone('form');
+    await js(`document.querySelector('.close')?.click()`);
+    await js('__hall.stand()');
+    await settle();
+  }
+  report(!!seat, 'a seat can be tapped at phone size');
+  report(
+    !cutOff.length,
+    cutOff.length ? `runs past the edge of a phone: ${[...new Set(cutOff)].join(', ')}` : 'nothing runs past the edge of a phone',
+  );
   await send('Emulation.clearDeviceMetricsOverride');
   await wait(600);
 

@@ -13,7 +13,7 @@
 | `film.ts` | What plays on the big screen |
 | `types.ts` | The names of the setups, and the lowest and highest guest numbers |
 
-The restaurant has the same files without `film.ts`, plus:
+The hall also has `lib/site.ts`, for its name. The restaurant and the co-working space have the same files without `film.ts`, plus:
 
 | File | What it holds |
 |---|---|
@@ -22,7 +22,7 @@ The restaurant has the same files without `film.ts`, plus:
 | `lib/hall/street.ts` | The pavement, the houses either side, and the plants outside |
 | `route()` in `engine.ts` | Where the camera is at each stop |
 
-`components/HallPage.tsx` is everything on top: buttons, labels, the form. `lib/enquiries.ts` checks and saves what is sent. If you rename or add a setup, change it in `types.ts`, `layouts.ts` (`plan` and `FOCUS`), `arrangement.ts`, `engine.ts` (`MOOD` and `VIEW`), `components/HallPage.tsx` and `app/enquiries/page.tsx`. `npx tsc --noEmit` finds missed code, but not missed words.
+`components/HallPage.tsx` is everything on top: buttons, labels, the form. `lib/enquiries.ts` checks and saves what is sent. If you rename or add a setup, change it in `types.ts`, `layouts.ts` (`plan` and `FOCUS`, which only the hall has), `arrangement.ts`, `engine.ts` (`MOOD` and `VIEW`), `components/HallPage.tsx` and `app/enquiries/page.tsx`. `npx tsc --noEmit` finds missed code, but not missed words.
 
 `scripts/check.mjs` looks for `.walk` and its sections, `window.__hall`, `.segments button`, `.seat`, the range slider, `header button` and the form. Keep those if you restyle the page.
 
@@ -43,6 +43,10 @@ You look in from the corner at +X and +Z, so those two walls are hidden from out
 
 **Put the best end at -Z and the best long wall at -X.** Keep the turning limits in `engine.ts`, or people end up looking at the backs of walls.
 
+That is the hall. In the restaurant and the co-working space, +Z is the street front, and it stays in view as you arrive. When the roof lifts off, only the +X wall is missing and the front sinks into the ground.
+
+A hidden wall lets the sun straight through. If light falls where the wall should stop it, put the wall back as something that casts a shadow but is never drawn: see `shade` in `templates/coworking/lib/hall/room.ts`.
+
 ## The walk
 
 This is the restaurant template. The 3D fills the screen and stays still, and the page scrolls over it. How far you have scrolled decides where the camera is.
@@ -51,12 +55,42 @@ This is the restaurant template. The 3D fills the screen and stays still, and th
 - Keys in between, such as 0.45, are places the camera passes through, like the doorway. It only comes to rest at whole numbers.
 - `k(stop, [camera x, y, z], [look at x, y, z], lens)`. Eye height is about 1.6 when walking. Keep the camera in the gaps between furniture.
 - The last stop is always the open room: the roof lifts off, and people can turn it and pick a place.
-- `duskAt()` turns day into evening as you walk. Leave it out if the business is only open in the day, by returning 0.
+- `duskAt()` turns day into evening as you walk. If the business is only open in the day, start from `templates/coworking` instead. See "Open only in the day".
 - `go(n)` in `HallPage.tsx` is what the links at the top use. Change its numbers if you add or remove a stop.
 
 To add or remove a stop, change these together: the `<section>`, the key, `STOPS`, `duskAt()`, the roof and door numbers in `step()`, and the links at the top.
 
 Put headings where the picture is quiet: over the sky outside, or in a lower corner inside. Look at every stop on a wide screen, a tall one and a phone.
+
+## Changing the size of the room
+
+Change `HALL` in `layouts.ts` first. The walls, floor and roof follow it. These do not, because they were set by eye for a room 7 m wide, 14 m long and 3.2 m high:
+
+| File | What to change |
+|---|---|
+| `layouts.ts` | `PASS`, and the place of every table |
+| `engine.ts`, `route()` | `9.4` and `6.6`: how much of the front fits on a wide screen and on a phone. Allow about 2.4 m more than the width of the room on a wide screen. Then every camera stop |
+| `engine.ts`, `VIEW` and `PHONE` | Where you look from when the roof is off. Move them back as the room grows |
+| `engine.ts`, `maxDistance` | Raise it if `PHONE` is further away than it |
+| `engine.ts`, `sun.shadow.camera` | Must cover the whole room, or shadows stop in a straight line |
+| `engine.ts`, `lamps` | One light for each group of hanging lamps |
+| `engine.ts`, `room.near.position.y` | How far the front sinks: a little more than the height of the room |
+| `street.ts` | The two planters at `s * 2.5`, and the pots at `s * 0.98` either side of the door |
+| `room.ts` | `view`, the picture of the street seen from inside, and the size of the sign |
+
+`templates/coworking` is the same code set for 9 m by 14 m by 3.4 m. Comparing the two files shows each number.
+
+## Open only in the day
+
+Lunch and evening run all through the restaurant, so do not try to switch them off. Start from `templates/coworking`, or copy these from it:
+
+| File | What it does instead |
+|---|---|
+| `lib/hall/types.ts` | `HOURS`, the opening and closing time |
+| `lib/hall/engine.ts` | `LIGHT`, `sunAt()`, `daylight()` and `hourAt()`: the light at three times of day, and where the sun is |
+| `lib/hall/room.ts` | `time()`, which moves the wall clock, and `shade` |
+| `components/HallPage.tsx` | The slider for the time of day, and no dark version of the page |
+| `lib/enquiries.ts` | Refuses the days they are closed |
 
 ## If the amount changes: keep everyone in place
 
@@ -74,6 +108,7 @@ Changing the number of guests never moves anyone. It only brings people in at th
 
 | Business | The room | What they click | The useful number | What gets sent |
 |---|---|---|---|---|
+| Office or co-working | The desks, a glass meeting room, a coffee bar | A desk: sit at it | How far it is from the window, and which way it faces | Desk, day or month, start date |
 | Restaurant | The dining room, with its real tables | A table: sit there and look around | Distance from the kitchen door, or window seat or not | Table, date, party size |
 | Kitchen company | One kitchen | A door or worktop: change it | How many units, and the clear space between them | The whole choice, for a quote |
 | Garden rooms | A garden with one building | Size, cladding, windows: then walk inside | Inside floor area | Size and finish, for a quote |
@@ -113,9 +148,11 @@ node scripts/shrink-models.mjs public/assets/stool.glb public/assets/stool-far.g
 
 These are models for a screen. If anyone wants to make one for real, a qualified person has to check it first.
 
+Desks, screens, a glass room, a wall clock and a coffee machine are made in code in `templates/coworking`, in `arrangement.ts` and `room.ts`. Lift them from there. Its chairs are still the banquet chair, so a proper office chair is a good first thing to make in 3D Builds.
+
 ## People
 
-Twelve people come with the template, already shrunk, from Microsoft Rocketbox under the MIT licence. They sit, look around and move slightly. `public/assets/PEOPLE-LICENCE.txt` must stay with them, and the one-file version includes it for you.
+Twelve people come with the template, already shrunk, from Microsoft Rocketbox under the MIT licence. They sit, look around and move slightly. Some are dressed for a party: `Workspace` in the co-working space leaves those out. `public/assets/PEOPLE-LICENCE.txt` must stay with them, and the one-file version includes it for you.
 
 To add others, look at `microsoft/Microsoft-Rocketbox` on GitHub. Each person is about 40 to 70 MB before shrinking, so ask first, and fetch only the files you need. Match the format that `people.ts` reads: positions, a light copy, 80 bones, and movement at 12 frames a second.
 
